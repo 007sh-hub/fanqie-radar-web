@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="番茄扫版" />
   <meta name="theme-color" content="#ea580c" />
-  <title>旧句子·番茄扫版工作台 v1.1.0</title>
+  <title>旧句子·番茄扫版工作台 v1.1.1</title>
   <style>
     :root {
       --bg: #f6f4f0;
@@ -769,7 +769,7 @@
         <div>
           <div class="brand-title">
             <span id="brandNameText">旧句子·番茄扫版工作台</span>
-            <span class="ver-badge" id="versionBadge">v1.1.0</span>
+            <span class="ver-badge" id="versionBadge">v1.1.1</span>
           </div>
           <div class="brand-meta" id="dataMetaText">数据更新时间：加载中...</div>
         </div>
@@ -839,6 +839,9 @@
           </select>
           <label class="toggle-label">
             <input type="checkbox" id="onlyDarkHorseToggle" /> 仅看黑马
+          </label>
+          <label class="toggle-label" style="background:var(--surface-soft);color:var(--ink-sub);border-color:var(--border);" title="当上游快照未提供字数字段时，仍按在读日增量或排名跃升判定黑马">
+            <input type="checkbox" id="allowUnknownWordsToggle" /> 缺字数也判黑马
           </label>
         </div>
       </div>
@@ -913,7 +916,7 @@
   </main>
 
   <footer>
-    <span>旧句子·番茄扫版工作台 · 版本 <strong id="footerVersion">v1.1.0</strong></span>
+    <span>旧句子·番茄扫版工作台 · 版本 <strong id="footerVersion">v1.1.1</strong></span>
     <span id="footerMeta">仅分析公开榜单元数据，不涉及正文抓取 ｜ 数据更新时间：-</span>
   </footer>
 
@@ -1000,7 +1003,7 @@
     // =========================================================================
     const CONFIG = {
       brandName: '旧句子·番茄扫版工作台',
-      version: 'v1.1.0',
+      version: 'v1.1.1',
       // 留空 '' 则直接进入；填入暗号（如 'jiujuzi888'）后需输对口令才能看到榜单
       accessPasscode: '',
       todayJsonUrl: './data/today.json',
@@ -1197,6 +1200,7 @@
       search: '',
       sortBy: 'read_delta',
       onlyDarkHorse: false,
+      allowUnknownWords: false,
       activeKeyword: '',
       maxWords: 30,
       minReadDelta: 20000,
@@ -1404,7 +1408,8 @@
     }
 
     function isDarkHorse(book) {
-      const wcOk = book.word_count_wan !== null && book.word_count_wan <= state.maxWords;
+      const wcOk = (book.word_count_wan !== null && book.word_count_wan <= state.maxWords)
+        || (book.word_count_wan === null && state.allowUnknownWords);
       const readHit = book.read_delta !== null && book.read_delta >= state.minReadDelta;
       const rankHit = book.rank_delta !== null && book.rank_delta >= state.minRankJump;
       return wcOk && (readHit || rankHit);
@@ -1859,6 +1864,12 @@ ${dataLines}
         state.yesterdayDate = yestDate;
         state.updatedAt = todayParsed.updatedAt || new Date().toLocaleString('zh-CN', { hour12: false });
         state.selectedIds.clear();
+        const allMissingWords = state.books.length > 0 && state.books.every(b => b.word_count_wan === null);
+        if (allMissingWords) {
+          state.allowUnknownWords = true;
+          const t = document.getElementById('allowUnknownWordsToggle');
+          if (t) t.checked = true;
+        }
         renderAll();
       } catch (_) {
         loadDemoData();
@@ -1919,6 +1930,12 @@ ${dataLines}
       });
       document.getElementById('onlyDarkHorseToggle').addEventListener('change', e => {
         state.onlyDarkHorse = e.target.checked;
+        renderTable();
+        renderHotwords();
+      });
+      document.getElementById('allowUnknownWordsToggle').addEventListener('change', e => {
+        state.allowUnknownWords = e.target.checked;
+        renderKpis();
         renderTable();
         renderHotwords();
       });
