@@ -1,0 +1,55 @@
+name: 每日自动扫榜更新
+
+on:
+  schedule:
+    # UTC 00:30 = 北京时间每天早上 08:30
+    - cron: '30 0 * * *'
+  workflow_dispatch: # 允许在 GitHub 网页手动点击立刻运行一次
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Python 环境（fanqie-radar 要求 >= 3.10）
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装番茄雷达采集器
+        run: |
+          pip install --upgrade pip
+          pip install git+https://github.com/WindXRan/fanqie-radar.git
+
+      - name: 抓取最新榜单并合并为 data/today.json（自动保留昨日快照）
+        env:
+          FANQIE_INDEX_DATA_DIRS: ${{ github.workspace }}/raw_data
+        run: |
+          mkdir -p raw_data data
+          # 抓取男频/女频 阅读榜与新书榜（礼貌间隔 1s 降低风控概率）
+          fanqie-radar-scrape --sleep 1 || echo "::warning::fanqie-radar-scrape 返回非零状态，请检查是否触发风控"
+
+          # 收集 scraper 实际写入的所有 fanqie_*_ranks_*.json 快照到 raw_data/
+          find . -maxdepth 4 -type f -name "fanqie_*_ranks_*.json" ! -path "./raw_data/*" -exec cp -n {} raw_data/ \; || true
+
+          if ls raw_data/fanqie_*_ranks_*.json >/dev/null 2>&1; then
+            python3 daily_report.py \
+              --data-dir raw_data \
+              --export-web-json data \
+              --allow-unknown-words
+          else
+            echo "::warning::未抓取到新的 fanqie_*_ranks_*.json（可能是海外机房 IP 风控），保留现有 data/ 不覆盖。"
+          fi
+
+      - name: 自动提交最新数据回仓库
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --staged --quiet || git commit -m "chore: 自动更新今日番茄扫榜快照"
+          git push
