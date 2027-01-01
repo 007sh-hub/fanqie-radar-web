@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="番茄扫版" />
+  <meta name="theme-color" content="#ea580c" />
+  <title>旧句子·番茄扫版工作台 v1.1.0</title>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-soft: #faf8f5;
+      --ink: #18181b;
+      --ink-sub: #52525b;
+      --ink-muted: #71717a;
+      --border: #e7e2da;
+      --accent: #ea580c;
+      --accent-soft: #fff7ed;
+      --accent-border: #fdba74;
+      --dh-bg: #fff1f2;
+      --dh-border: #fecdd3;
+      --dh-text: #be123c;
+      --up: #dc2626;
+      --down: #16a34a;
+      --shadow: 0 1px 3px rgba(24, 24, 27, 0.06), 0 4px 16px rgba(24, 24, 27, 0.04);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font-family: inherit; font-size: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f97316, #dc2626);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 17px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ver-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .brand-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-soft); border-color: #d6cfc4; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: #c2410c; border-color: #c2410c; }
+    .btn-danger-soft {
+      background: var(--dh-bg);
+      color: var(--dh-text);
+      border-color: var(--dh-border);
+    }
+    .btn-danger-soft:hover { background: #ffe4e6; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
+
+    /* Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+    }
+
+    /* Notice Banner */
+    .notice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+    }
+    .notice-bar.live {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    /* KPI Carousel */
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .kpi-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .kpi-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .kpi-tab {
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-sub);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .kpi-tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .kpi-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .kpi-arrow {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .kpi-arrow:hover { background: var(--surface-soft); }
+    .kpi-viewport {
+      overflow: hidden;
+      position: relative;
+    }
+    .kpi-track {
+      display: flex;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 300%;
+    }
+    .kpi-slide {
+      width: 33.3333%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 2px 1px;
+    }
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+    }
+    .stat-box.accent {
+      background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 100%);
+      border-color: var(--dh-border);
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .stat-box.accent .stat-value { color: var(--dh-text); }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--ink-sub);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Filter Panel */
+    .filter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .channel-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-sub);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill:hover { border-color: var(--accent-border); color: var(--accent); }
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .filter-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .search-input, .sort-select {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      outline: none;
+    }
+    .search-input { min-width: 210px; }
+    .search-input:focus, .sort-select:focus { border-color: var(--accent); background: #fff; }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--dh-text);
+      background: var(--dh-bg);
+      border: 1px solid var(--dh-border);
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .sliders-grid {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .slider-item label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-sub);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .slider-val {
+      color: var(--accent);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Table Card */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .active-kw-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+    thead th {
+      background: var(--surface-soft);
+      color: var(--ink-sub);
+      font-weight: 700;
+      font-size: 12px;
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #f0ece5;
+      vertical-align: middle;
+      font-size: 13px;
+    }
+    tbody tr:hover { background: #faf8f4; }
+    tbody tr.is-dark-horse {
+      background: #fff5f5;
+    }
+    tbody tr.is-dark-horse:hover {
+      background: #ffecee;
+    }
+    .rank-cell {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .delta-up { color: var(--up); font-size: 11px; font-weight: 700; margin-left: 3px; }
+    .delta-down { color: var(--down); font-size: 11px; font-weight: 700; margin-left: 3px; }
+    .delta-flat { color: var(--ink-muted); font-size: 11px; margin-left: 3px; }
+    .book-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .dh-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e11d48;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .book-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ch-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+    .ch-短篇 { background: #f3e8ff; color: #7e22ce; }
+    .ch-女频 { background: #fce7f3; color: #be185d; }
+    .ch-男频 { background: #dbeafe; color: #1d4ed8; }
+    .ch-未知 { background: #f4f4f5; color: #52525b; }
+    .tag-chip {
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #f4f2ee;
+      color: var(--ink-sub);
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .delta-positive { color: var(--up); font-weight: 800; }
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    /* Hotwords Sidebar */
+    .hw-body { padding: 12px 14px 16px; }
+    .hw-list { display: flex; flex-direction: column; gap: 7px; }
+    .hw-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .hw-item:hover { border-color: var(--accent-border); background: var(--accent-soft); }
+    .hw-item.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .hw-rank {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #e7e2da;
+      color: var(--ink-sub);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hw-item.top3 .hw-rank { background: #fed7aa; color: #9a3412; }
+    .hw-item.active .hw-rank { background: rgba(255,255,255,0.25); color: #fff; }
+    .hw-name { font-weight: 700; flex: 1; font-size: 13px; }
+    .hw-count { font-size: 12px; opacity: 0.78; font-variant-numeric: tabular-nums; }
+    .hw-tip {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 46px 20px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(24, 24, 27, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .modal-body { padding: 18px 20px; }
+    .modal-close {
+      border: none;
+      background: var(--surface-soft);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--ink-sub);
+    }
+    .modal-close:hover { background: #e7e2da; }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+    .detail-stat {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .detail-stat .k { font-size: 11px; color: var(--ink-muted); }
+    .detail-stat .v { font-size: 16px; font-weight: 800; margin-top: 2px; }
+    .intro-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      line-height: 1.7;
+      color: var(--ink-sub);
+      margin-top: 8px;
+    }
+    .guide-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .guide-box h4 { margin: 0 0 6px; font-size: 13px; }
+    .guide-box ol { margin: 0; padding-left: 18px; color: var(--ink-sub); }
+    .copy-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .copy-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    textarea.prompt-area {
+      width: 100%;
+      min-height: 240px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--surface-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    /* Passcode Lock Screen */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: radial-gradient(circle at top, #fff7ed 0%, #f6f4f0 55%, #ece7df 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-overlay.open { display: flex; }
+    .lock-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 60px rgba(24, 24, 27, 0.14);
+      text-align: center;
+    }
+    .lock-box h2 { margin: 12px 0 6px; font-size: 20px; }
+    .lock-box p { margin: 0 0 16px; color: var(--ink-muted); font-size: 13px; }
+    .lock-err { color: var(--up); font-size: 12px; min-height: 18px; margin-top: 6px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #18181b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 300;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .kpi-slide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .container { padding: 12px 12px 36px; }
+      .topbar-inner { padding: 10px 12px; }
+      .sliders-grid { grid-template-columns: 1fr; gap: 12px; }
+      .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .search-input { min-width: 100%; }
+      .filter-tools { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 访问暗号锁 -->
+  <div id="lockOverlay" class="lock-overlay" role="dialog" aria-modal="true" aria-label="访问暗号验证">
+    <div class="lock-box">
+      <div class="brand-logo" style="margin:0 auto;width:48px;height:48px;font-size:21px;">旧</div>
+      <h2 id="lockTitle">旧句子·番茄扫版工作台</h2>
+      <p id="lockDesc">当前榜单已启用访问暗号保护，请输入口令查看。</p>
+      <input id="lockInput" type="password" class="search-input" style="width:100%;text-align:center;" placeholder="请输入访问暗号" autocomplete="off" />
+      <div id="lockError" class="lock-err"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button id="lockSubmitBtn" class="btn btn-primary" style="flex:1;">验证进入</button>
+        <button id="lockExitPreviewBtn" class="btn" style="display:none;">退出预览</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">番</div>
+        <div>
+          <div class="brand-title">
+            <span id="brandNameText">旧句子·番茄扫版工作台</span>
+            <span class="ver-badge" id="versionBadge">v1.1.0</span>
+          </div>
+          <div class="brand-meta" id="dataMetaText">数据更新时间：加载中...</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <label class="btn" title="支持导入 fanqie-radar 抓取的单份或多份 JSON 快照">
+          导入 JSON
+          <input id="importJsonInput" type="file" accept=".json,application/json" multiple hidden />
+        </label>
+        <button id="exportCsvBtn" class="btn">导出 CSV 日报</button>
+        <button id="aiPromptBtn" class="btn btn-danger-soft">生成 AI 拆解指令</button>
+        <button id="shareBtn" class="btn btn-primary">分享与暗号</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 数据来源提示 -->
+    <div id="sourceNotice" class="notice-bar">
+      <span id="sourceNoticeText">正在检测同目录 ./data/today.json 与 ./data/yesterday.json...</span>
+      <button id="resetDemoBtn" class="btn btn-sm" style="display:none;">恢复演示快照</button>
+    </div>
+
+    <!-- 顶部 KPI 分频道左右轮播 -->
+    <section class="kpi-card" aria-label="分频道核心指标">
+      <div class="kpi-header">
+        <div class="kpi-tabs" id="kpiTabs">
+          <button class="kpi-tab active" data-slide="0">短篇 KPI</button>
+          <button class="kpi-tab" data-slide="1">女频 KPI</button>
+          <button class="kpi-tab" data-slide="2">男频 KPI</button>
+        </div>
+        <div class="kpi-controls">
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="autoSlideToggle" checked /> 自动轮播
+          </label>
+          <button class="kpi-arrow" id="prevSlideBtn" aria-label="上一个频道">‹</button>
+          <button class="kpi-arrow" id="nextSlideBtn" aria-label="下一个频道">›</button>
+        </div>
+      </div>
+      <div class="kpi-viewport">
+        <div class="kpi-track" id="kpiTrack">
+          <!-- JS 动态渲染 短篇 / 女频 / 男频 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 频道与动态阈值筛选 -->
+    <section class="filter-card" aria-label="筛选与黑马阈值">
+      <div class="filter-row">
+        <div class="channel-pills" id="channelPills">
+          <button class="pill active" data-channel="全部频道">全部频道</button>
+          <button class="pill" data-channel="短篇">短篇</button>
+          <button class="pill" data-channel="女频">女频</button>
+          <button class="pill" data-channel="男频">男频</button>
+        </div>
+
+        <div class="filter-tools">
+          <input id="searchInput" class="search-input" type="search" placeholder="搜索书名 / 作者 / 标签 / 分类..." />
+          <select id="sortSelect" class="sort-select" aria-label="排序方式">
+            <option value="read_delta">按在读日增量</option>
+            <option value="read_count">按当前在读</option>
+            <option value="favorites">按收藏数</option>
+            <option value="score">按评分</option>
+            <option value="rank_delta">按排名跃升</option>
+            <option value="word_count_wan">按字数（短→长）</option>
+          </select>
+          <label class="toggle-label">
+            <input type="checkbox" id="onlyDarkHorseToggle" /> 仅看黑马
+          </label>
+        </div>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-item">
+          <label>黑马字数上限 <span class="slider-val" id="maxWordsVal">30 万字</span></label>
+          <input id="maxWordsSlider" type="range" min="1" max="100" step="1" value="30" />
+        </div>
+        <div class="slider-item">
+          <label>单日最低在读增量 <span class="slider-val" id="minReadDeltaVal">2.0 万</span></label>
+          <input id="minReadDeltaSlider" type="range" min="0" max="100000" step="2000" value="20000" />
+        </div>
+        <div class="slider-item">
+          <label>最低排名跃升位数 <span class="slider-val" id="minRankJumpVal">10 位</span></label>
+          <input id="minRankJumpSlider" type="range" min="0" max="50" step="1" value="10" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 主内容区：左侧扫版表 + 右侧高频热词 -->
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span>实时扫版明细</span>
+            <span id="tableCountBadge" style="font-size:12px;color:var(--ink-muted);font-weight:600;"></span>
+            <span id="activeKwChip" class="active-kw-chip" style="display:none;" title="点击清除热词筛选"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-muted);">
+            <span id="selectedCountText">未勾选（默认打包 Top 10 黑马）</span>
+            <button id="clearSelectBtn" class="btn btn-sm" style="display:none;">清空勾选</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:34px;text-align:center;"><input type="checkbox" id="selectAllCheckbox" aria-label="全选当前列表" /></th>
+                <th style="width:82px;">排名/变化</th>
+                <th>书名 / 作者 / 频道 / 榜单 / 标签</th>
+                <th style="width:62px;">评分</th>
+                <th style="width:76px;">收藏</th>
+                <th style="width:80px;">字数</th>
+                <th style="width:88px;">当前在读</th>
+                <th style="width:92px;">在读日增量</th>
+                <th style="width:96px;">上架时间</th>
+                <th style="width:118px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="bookTableBody"></tbody>
+          </table>
+          <div id="emptyState" class="empty-state" style="display:none;">
+            没有符合当前筛选条件的作品，试试放宽滑块阈值或清空搜索关键词。
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="高频热词 Top 15">
+        <div class="panel-head">
+          <div class="panel-title">高频热词 Top 15</div>
+        </div>
+        <div class="hw-body">
+          <div id="hotwordList" class="hw-list"></div>
+          <div class="hw-tip">
+            统计口径：自动提取当前频道/搜索范围内的书名与标签爽点词；点击任意热词即可联动过滤左侧表格，再次点击取消。
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer>
+    <span>旧句子·番茄扫版工作台 · 版本 <strong id="footerVersion">v1.1.0</strong></span>
+    <span id="footerMeta">仅分析公开榜单元数据，不涉及正文抓取 ｜ 数据更新时间：-</span>
+  </footer>
+
+  <!-- 书籍详情弹窗 -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="作品详情">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="detailTitle">作品详情</h3>
+        <button class="modal-close" data-close="detailModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- 分享与暗号弹窗 -->
+  <div id="shareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="分享与暗号">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>分享与访问暗号</h3>
+        <button class="modal-close" data-close="shareModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-weight:700;font-size:13px;">当前工作台网址</div>
+        <div class="copy-row">
+          <input id="shareUrlInput" type="text" readonly />
+          <button id="copyUrlBtn" class="btn btn-primary">复制网址</button>
+        </div>
+
+        <div class="guide-box">
+          <h4>轻量级访问暗号预览（不修改源码，仅当前页体验）</h4>
+          <div style="font-size:12px;color:var(--ink-muted);margin-bottom:6px;">
+            正式启用请在 <code>index.html</code> 顶部修改 <code>accessPasscode: '你的暗号'</code>（留空则直接进入）。
+          </div>
+          <div class="copy-row">
+            <input id="previewPasscodeInput" type="text" placeholder="输入临时暗号预览锁定效果（如 jiujuzi888）" />
+            <button id="previewLockBtn" class="btn btn-danger-soft">预览锁定</button>
+          </div>
+        </div>
+
+        <div class="guide-box">
+          <h4>iPhone（Safari）添加到手机主屏幕</h4>
+          <ol>
+            <li>用 Safari 打开你的固定网址。</li>
+            <li>点击底部正中间的「分享」图标。</li>
+            <li>向下滑动并点击「添加到主屏幕」，命名为“番茄扫版”后点添加。</li>
+          </ol>
+        </div>
+
+        <div class="guide-box">
+          <h4>Android（Chrome / Edge / 自带浏览器）添加到桌面</h4>
+          <ol>
+            <li>用浏览器打开你的固定网址。</li>
+            <li>点击右上角「⋮」菜单。</li>
+            <li>选择「添加到主屏幕」或「安装应用」，确认即可。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 拆解指令弹窗 -->
+  <div id="promptModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="AI 爆款拆解指令">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>资深主编 · 爆款黑马拆解指令</h3>
+        <button class="modal-close" data-close="promptModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="promptSummary" style="font-size:13px;color:var(--ink-sub);margin-bottom:10px;"></div>
+        <textarea id="promptTextarea" class="prompt-area" readonly></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+          <button class="btn" data-close="promptModal">关闭</button>
+          <button id="copyPromptBtn" class="btn btn-primary">一键复制指令</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // 工作台核心配置（修改笔名或启用访问暗号请编辑下方两行）
+    // =========================================================================
+    const CONFIG = {
+      brandName: '旧句子·番茄扫版工作台',
+      version: 'v1.1.0',
+      // 留空 '' 则直接进入；填入暗号（如 'jiujuzi888'）后需输对口令才能看到榜单
+      accessPasscode: '',
+      todayJsonUrl: './data/today.json',
+      yesterdayJsonUrl: './data/yesterday.json',
+      autoSlideMs: 5000,
+    };
+
+    // 内置 20 本高质量演示快照（覆盖 短篇 6 / 女频 7 / 男频 7，仅供无本地/云端 JSON 时体验）
+    const DEMO_BOOKS = [
+      // --- 短篇（6本）---
+      {
+        book_id: '7410000000000000101', rank_type: '新书榜', channel: '短篇', category: '世情逆袭',
+        rank: 2, prev_rank: 16, title: '离婚协议放桌上，他连夜把白月光送出国', author: '姜柚',
+        score: 9.4, favorites: 18400, word_count_wan: 1.8, read_count: 92000, prev_read_count: 54000,
+        published_at: '2026-12-26', tags: ['离婚', '追妻', '火葬场', '清醒', '打脸'],
+        intro: '结婚五年他把副卡给了初恋，我签完离婚协议搬空婚房直接失联。第三天他跪在暴雨里求我签字撤回。',
+        url: 'https://fanqienovel.com/page/7410000000000000101'
+      },
+      {
+        book_id: '7410000000000000102', rank_type: '飙升榜', channel: '短篇', category: '真假千金',
+        rank: 4, prev_rank: 21, title: '认亲宴上我撕了亲子鉴定，全家连夜求我回家', author: '苏棠',
+        score: 9.2, favorites: 15600, word_count_wan: 2.2, read_count: 78000, prev_read_count: 46000,
+        published_at: '2026-12-24', tags: ['真假千金', '豪门', '打脸', '复仇', '恶女'],
+        intro: '假千金当众摔碎我妈留下的玉佩，我冷笑甩出收购协议：从今天起，这栋别墅姓沈。',
+        url: 'https://fanqienovel.com/page/7410000000000000102'
+      },
+      {
+        book_id: '7410000000000000103', rank_type: '新书榜', channel: '短篇', category: '重生复仇',
+        rank: 6, prev_rank: 19, title: '重生订婚夜，我把渣男和闺蜜锁进了直播间', author: '鹿梨',
+        score: 9.1, favorites: 13200, word_count_wan: 1.5, read_count: 68500, prev_read_count: 41000,
+        published_at: '2026-12-27', tags: ['重生', '复仇', '直播', '打脸', '清醒'],
+        intro: '前世被闺蜜和未婚夫联手网暴致死，重回订婚夜我提前打开十万在线直播，请全网看一场好戏。',
+        url: 'https://fanqienovel.com/page/7410000000000000103'
+      },
+      {
+        book_id: '7410000000000000104', rank_type: '阅读榜', channel: '短篇', category: '悬疑脑洞',
+        rank: 9, prev_rank: 14, title: '规则怪谈：全家都说我才是那个失踪的女儿', author: '夜栖白',
+        score: 9.3, favorites: 11800, word_count_wan: 2.6, read_count: 54000, prev_read_count: 37000,
+        published_at: '2026-12-22', tags: ['规则怪谈', '悬疑', '诡异', '脑洞', '反转'],
+        intro: '回家过年第一晚，我在衣柜暗格发现一张全家福——照片里站在我位置上的女孩，和我长得一模一样。',
+        url: 'https://fanqienovel.com/page/7410000000000000104'
+      },
+      {
+        book_id: '7410000000000000105', rank_type: '飙升榜', channel: '短篇', category: '年代爽文',
+        rank: 11, prev_rank: 25, title: '八零分家后，我靠卤肉摊把偏心婆婆气进医院', author: '乔念',
+        score: 8.9, favorites: 9400, word_count_wan: 3.1, read_count: 43000, prev_read_count: 29000,
+        published_at: '2026-12-20', tags: ['年代', '八零', '美食', '经商', '打脸'],
+        intro: '婆婆把宅基地全留给小叔子，只分给我一口破铁锅。半年后我的卤肉店开遍县城，她带着全家来借钱。',
+        url: 'https://fanqienovel.com/page/7410000000000000105'
+      },
+      {
+        book_id: '7410000000000000106', rank_type: '阅读榜', channel: '短篇', category: '职场世情',
+        rank: 15, prev_rank: 17, title: '年终奖发了五百块，我带走核心客户群辞职了', author: '沈砚',
+        score: 8.8, favorites: 8100, word_count_wan: 2.0, read_count: 35000, prev_read_count: 31000,
+        published_at: '2026-12-18', tags: ['职场', '逆袭', '打脸', '清醒'],
+        intro: '给公司谈下三千万订单，老板说年轻人要懂感恩只发五百红包。年后开工第一天，对方点名只跟我签约。',
+        url: 'https://fanqienovel.com/page/7410000000000000106'
+      },
+
+      // --- 女频（7本）---
+      {
+        book_id: '7410000000000000201', rank_type: '新书榜', channel: '女频', category: '年代重生',
+        rank: 3, prev_rank: 18, title: '八零随军：退婚后我靠空间囤货暴富', author: '林晚枝',
+        score: 9.4, favorites: 34200, word_count_wan: 18.6, read_count: 146000, prev_read_count: 98000,
+        published_at: '2026-12-08', tags: ['重生', '年代', '空间', '囤货', '军婚'],
+        intro: '前世被渣男一家吸血致死，重生八零她当众退婚搬空库房，转身随军嫁给冷面团长发家致富。',
+        url: 'https://fanqienovel.com/page/7410000000000000201'
+      },
+      {
+        book_id: '7410000000000000202', rank_type: '飙升榜', channel: '女频', category: '现代言情',
+        rank: 5, prev_rank: 20, title: '读心术曝光后，京圈大佬全家天天求我发疯', author: '桃栀',
+        score: 9.3, favorites: 29800, word_count_wan: 22.4, read_count: 128000, prev_read_count: 91000,
+        published_at: '2026-12-04', tags: ['穿书', '读心', '发疯', '豪门', '团宠'],
+        intro: '穿成豪门炮灰女配，本想躺平拿离婚费，却不知全家都能听见她疯狂吐槽反派阴谋的心声。',
+        url: 'https://fanqienovel.com/page/7410000000000000202'
+      },
+      {
+        book_id: '7410000000000000203', rank_type: '新书榜', channel: '女频', category: '古言宅斗',
+        rank: 7, prev_rank: 15, title: '重生嫁给死对头，满朝文武连夜磕疯了', author: '谢青梧',
+        score: 9.2, favorites: 25100, word_count_wan: 25.0, read_count: 109000, prev_read_count: 84000,
+        published_at: '2026-11-29', tags: ['重生', '宅斗', '权谋', '先婚后爱', '双洁'],
+        intro: '上辈子斗了一辈子的政敌，临死前竟替她挡下冷箭。重生一世她主动敲开权臣大门：合作吗，顺便成个亲？',
+        url: 'https://fanqienovel.com/page/7410000000000000203'
+      },
+      {
+        book_id: '7410000000000000204', rank_type: '飙升榜', channel: '女频', category: '现言脑洞',
+        rank: 8, prev_rank: 24, title: '玄学直播：真千金一卦千金，豪门跪求救命', author: '温知遥',
+        score: 9.1, favorites: 21400, word_count_wan: 16.2, read_count: 94000, prev_read_count: 72000,
+        published_at: '2026-12-11', tags: ['玄学', '算命', '直播', '真假千金', '马甲'],
+        intro: '被豪门赶出家门那天，她顺手开了一场算命直播。第一卦算中首富家中阴煞，从此各界大佬排队挂号。',
+        url: 'https://fanqienovel.com/page/7410000000000000204'
+      },
+      {
+        book_id: '7410000000000000205', rank_type: '新书榜', channel: '女频', category: '末世求生',
+        rank: 10, prev_rank: 22, title: '极寒末世前七天，我卖光家产把别墅改造成堡垒', author: '南枝',
+        score: 9.0, favorites: 19600, word_count_wan: 20.5, read_count: 86000, prev_read_count: 64000,
+        published_at: '2026-12-09', tags: ['末世', '重生', '囤货', '空间', '求生'],
+        intro: '带着百亿物资清单重生回灾变前一周，她断亲卖房加固堡垒，极寒降临那晚在壁炉前涮着毛肚看仇人敲门。',
+        url: 'https://fanqienovel.com/page/7410000000000000205'
+      },
+      {
+        book_id: '7410000000000000206', rank_type: '阅读榜', channel: '女频', category: '豪门甜宠',
+        rank: 4, prev_rank: 5, title: '闪婚京圈太子爷后，我每天只想准点下班', author: '许知意',
+        score: 9.0, favorites: 84000, word_count_wan: 68.5, read_count: 285000, prev_read_count: 256000,
+        published_at: '2026-04-12', tags: ['闪婚', '先婚后爱', '豪门', '甜宠', '咸鱼'],
+        intro: '以为闪婚对象只是普通法务，直到公司上市敲钟那天，她在主位上看见自己昨晚催着洗碗的老公。',
+        url: 'https://fanqienovel.com/page/7410000000000000206'
+      },
+      {
+        book_id: '7410000000000000207', rank_type: '阅读榜', channel: '女频', category: '种田经商',
+        rank: 12, prev_rank: 15, title: '穿成恶毒后娘，我靠美食系统把崽养成了首辅', author: '阿梨',
+        score: 8.9, favorites: 31200, word_count_wan: 42.3, read_count: 112000, prev_read_count: 105000,
+        published_at: '2026-07-19', tags: ['穿书', '种田', '美食', '萌宝', '系统'],
+        intro: '一睁眼家徒四壁外加三个瘦成豆芽菜的继子，她卷起袖子支起食摊，把一家子喂成了县城首富。',
+        url: 'https://fanqienovel.com/page/7410000000000000207'
+      },
+
+      // --- 男频（7本）---
+      {
+        book_id: '7410000000000000301', rank_type: '新书榜', channel: '男频', category: '都市脑洞',
+        rank: 1, prev_rank: 14, title: '让你送外卖，没让你把系统送成首富', author: '北风吹麦',
+        score: 9.5, favorites: 41200, word_count_wan: 21.8, read_count: 184000, prev_read_count: 126000,
+        published_at: '2026-12-03', tags: ['系统', '神豪', '都市', '逆袭', '爽文'],
+        intro: '开局绑定情绪打赏系统，每次准时送餐都能触发百倍返现与隐藏职业技能，从此整个江城都在猜骑手身份。',
+        url: 'https://fanqienovel.com/page/7410000000000000301'
+      },
+      {
+        book_id: '7410000000000000302', rank_type: '飙升榜', channel: '男频', category: '悬疑灵异',
+        rank: 3, prev_rank: 19, title: '规则怪谈：我靠听劝弹幕通关全球禁区', author: '陈三更',
+        score: 9.4, favorites: 33900, word_count_wan: 19.4, read_count: 152000, prev_read_count: 109000,
+        published_at: '2026-12-06', tags: ['规则怪谈', '听劝', '直播', '诡异', '无限流'],
+        intro: '全球直播进入 S 级怪谈副本，别人死守规则战战兢兢，他反手按高赞弹幕逆向操作把诡异boss气懵了。',
+        url: 'https://fanqienovel.com/page/7410000000000000302'
+      },
+      {
+        book_id: '7410000000000000303', rank_type: '新书榜', channel: '男频', category: '历史脑洞',
+        rank: 5, prev_rank: 17, title: '开局流放岭南，我靠基建把破县城造出了蒸汽机', author: '墨燃',
+        score: 9.3, favorites: 28600, word_count_wan: 26.5, read_count: 121000, prev_read_count: 93000,
+        published_at: '2026-11-28', tags: ['穿越', '基建', '经商', '权谋', '爽文'],
+        intro: '被贬到无人问津的荒蛮之地，三年后京城钦差带着圣旨来问罪，推开城门看见了水泥路和蒸汽火车。',
+        url: 'https://fanqienovel.com/page/7410000000000000303'
+      },
+      {
+        book_id: '7410000000000000304', rank_type: '飙升榜', channel: '男频', category: '都市高武',
+        rank: 6, prev_rank: 20, title: '高武：我每天摆烂签到，结果全校以为我是武神', author: '陆九霄',
+        score: 9.2, favorites: 24500, word_count_wan: 24.0, read_count: 108000, prev_read_count: 85000,
+        published_at: '2026-12-01', tags: ['高武', '签到', '摆烂', '无敌', '校园'],
+        intro: '系统要求每日安静躺平八小时才给暴击修为，他只想安心补觉，却总在关键时刻随手一拳打破测试仪。',
+        url: 'https://fanqienovel.com/page/7410000000000000304'
+      },
+      {
+        book_id: '7410000000000000305', rank_type: '新书榜', channel: '男频', category: '公路求生',
+        rank: 8, prev_rank: 23, title: '全民公路求生：我的房车无限进化，全服求抱大腿', author: '林牧',
+        score: 9.1, favorites: 22100, word_count_wan: 17.5, read_count: 96000, prev_read_count: 79000,
+        published_at: '2026-12-10', tags: ['求生', '公路', '系统', '囤货', '基建'],
+        intro: '别人在破面包车里啃冷馒头躲沙暴，他的房车已经升级为双层移动基地，顺手垄断了全服淡水交易。',
+        url: 'https://fanqienovel.com/page/7410000000000000305'
+      },
+      {
+        book_id: '7410000000000000306', rank_type: '阅读榜', channel: '男频', category: '玄幻修仙',
+        rank: 2, prev_rank: 3, title: '让你当杂役弟子，没让你把宗门祖师爷熬成徒弟', author: '青冥子',
+        score: 9.3, favorites: 98000, word_count_wan: 84.2, read_count: 312000, prev_read_count: 281000,
+        published_at: '2026-02-15', tags: ['修仙', '签到', '无敌', '咸鱼', '仙侠'],
+        intro: '长生不死却毫无天赋，他在外门扫地五百年，当年一起入门的小师妹都成了开派祖师。',
+        url: 'https://fanqienovel.com/page/7410000000000000306'
+      },
+      {
+        book_id: '7410000000000000307', rank_type: '阅读榜', channel: '男频', category: '刑侦悬疑',
+        rank: 11, prev_rank: 13, title: '法医现场：我能回放死者最后三分钟', author: '周砚秋',
+        score: 9.2, favorites: 38700, word_count_wan: 51.6, read_count: 139000, prev_read_count: 131000,
+        published_at: '2026-06-05', tags: ['刑侦', '法医', '悬疑', '脑洞', '逆袭'],
+        intro: '每当指尖触碰到受害者遗物，他就能以第一视角看清案发前最后三分钟的每一个细节与谎言。',
+        url: 'https://fanqienovel.com/page/7410000000000000307'
+      }
+    ];
+
+    const HOT_KEYWORD_DICT = [
+      '重生','穿越','穿书','年代','八零','七零','九零','末世','系统','空间','签到','直播','神豪',
+      '萌宝','团宠','真假千金','替身','白月光','追妻','火葬场','退婚','离婚','闪婚','先婚后爱',
+      '豪门','总裁','大佬','反派','读心','发疯','听劝','玄学','算命','种田','经商','美食',
+      '权谋','宅斗','修仙','仙侠','诡异','规则怪谈','无限流','悬疑','刑侦','法医','脑洞','高武',
+      '都市','复仇','逆袭','打脸','清醒','恶女','双洁','马甲','摆烂','躺平','咸鱼','无敌','爽文',
+      '军婚','随军','囤货','基建','求生','公路','职场','反转','校园','甜宠'
+    ];
+
+    // 页面运行状态
+    const state = {
+      books: [],
+      sourceMode: 'demo', // 'live' | 'imported' | 'demo'
+      dataDate: '',
+      yesterdayDate: '',
+      updatedAt: '',
+      channel: '全部频道',
+      search: '',
+      sortBy: 'read_delta',
+      onlyDarkHorse: false,
+      activeKeyword: '',
+      maxWords: 30,
+      minReadDelta: 20000,
+      minRankJump: 10,
+      kpiSlide: 0, // 0=短篇, 1=女频, 2=男频
+      autoSlide: true,
+      selectedIds: new Set(),
+      previewPasscode: '',
+    };
+
+    const SLIDE_CHANNELS = ['短篇', '女频', '男频'];
+    let autoSlideTimer = null;
+
+    // 工具函数
+    const normKey = (title, author) =>
+      `${String(title || '').replace(/\s+/g, '')}|${String(author || '').replace(/\s+/g, '')}`;
+
+    function parseCnNumber(val) {
+      if (val === null || val === undefined || val === '') return null;
+      if (typeof val === 'number') return Number.isFinite(val) ? Math.round(val) : null;
+      const s = String(val).replace(/[,，\s]/g, '');
+      const m = s.match(/^([+-]?\d+(?:\.\d+)?)(亿|万|千|w|W|k|K)?/);
+      if (!m) return null;
+      let n = parseFloat(m[1]);
+      const u = m[2] || '';
+      if (u === '亿') n *= 1e8;
+      else if (u === '万' || u === 'w' || u === 'W') n *= 1e4;
+      else if (u === '千' || u === 'k' || u === 'K') n *= 1e3;
+      return Math.round(n);
+    }
+
+    function parseWordWan(raw) {
+      if (raw.word_count_wan !== undefined && raw.word_count_wan !== null && raw.word_count_wan !== '') {
+        const v = parseFloat(raw.word_count_wan);
+        return Number.isFinite(v) ? Math.round(v * 100) / 100 : null;
+      }
+      const field = raw.word_count ?? raw.words ?? raw['字数'];
+      if (field === undefined || field === null || field === '') return null;
+      const s = String(field);
+      const n = parseCnNumber(s);
+      if (n === null) return null;
+      if (/[万亿千wWkK]/.test(s) || n >= 1000) return Math.round((n / 10000) * 100) / 100;
+      return Math.round(n * 100) / 100;
+    }
+
+    function mapChannel(v) {
+      const s = String(v || '').trim().toLowerCase();
+      if (s === 'male' || s === '男频') return '男频';
+      if (s === 'female' || s === '女频') return '女频';
+      if (s === 'short' || s === '短篇') return '短篇';
+      return v ? String(v).trim() : '未知';
+    }
+
+    function mapRankType(v) {
+      const s = String(v || '').trim().toLowerCase();
+      if (s === 'read' || s === '阅读榜') return '阅读榜';
+      if (s === 'new' || s === '新书榜') return '新书榜';
+      if (s === 'surge' || s === '飙升榜') return '飙升榜';
+      if (s === 'peak' || s === '巅峰榜') return '巅峰榜';
+      if (s === 'completed' || s === '完结榜') return '完结榜';
+      return v ? String(v).trim() : '阅读榜';
+    }
+
+    function fmtNum(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return '—';
+      if (Math.abs(n) >= 100000000) return `${(n / 100000000).toFixed(2)}亿`;
+      if (Math.abs(n) >= 10000) return `${(n / 10000).toFixed(1)}万`;
+      return n.toLocaleString('zh-CN');
+    }
+
+    function fmtDelta(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return '—';
+      const sign = n > 0 ? '+' : '';
+      return `${sign}${fmtNum(n)}`;
+    }
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(url) {
+      const s = String(url || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // 统一解析单份快照 JSON（兼容 categories[] / books[] / data[] / 数组）
+    function parseSnapshotJson(payload, fileName = '') {
+      let fileCh = '', fileRk = '', fileDate = '';
+      const fnMatch = fileName.match(/fanqie_([a-z]+)_([a-z]+)_ranks_(\d{8})/i);
+      if (fnMatch) {
+        fileCh = fnMatch[1];
+        fileRk = fnMatch[2];
+        fileDate = `${fnMatch[3].slice(0,4)}-${fnMatch[3].slice(4,6)}-${fnMatch[3].slice(6,8)}`;
+      }
+      const list = [];
+      let date = fileDate;
+      let updatedAt = '';
+
+      const pushBook = (raw, defCh, defRk, defCat, idx) => {
+        if (!raw || typeof raw !== 'object') return;
+        const title = String(raw.title || raw.book_name || raw['书名'] || '').trim();
+        if (!title) return;
+        const author = String(raw.author || raw['作者'] || '').trim();
+        const url = String(raw.url || raw.link || raw['作品直达链接'] || '').trim();
+        const idMatch = url.match(/\/page\/(\d+)/);
+        const bookId = String(raw.book_id || raw.id || (idMatch ? idMatch[1] : `${title}_${author}`));
+        const rank = parseCnNumber(raw.rank ?? raw['当前排名']) ?? idx;
+        const prevRank = parseCnNumber(raw.prev_rank);
+        const readCount = parseCnNumber(raw.read_count ?? raw.reads ?? raw['当前在读'] ?? raw.reading_count);
+        const prevReadCount = parseCnNumber(raw.prev_read_count);
+        const tags = Array.isArray(raw.tags)
+          ? raw.tags.map(t => String(t).trim()).filter(Boolean)
+          : String(raw.tags || raw['标签'] || '').split(/[,，/|、\s]+/).map(t => t.trim()).filter(Boolean);
+        let ch = mapChannel(raw.channel || raw.gender || raw['频道'] || defCh);
+        const cat = String(raw.category || raw.category_name || raw['分类'] || defCat || '综合').trim();
+        if (ch === '未知' && /短篇|盐言|故事/.test(cat)) ch = '短篇';
+        const scoreVal = raw.score ?? raw.rating ?? raw['评分'];
+        const score = scoreVal !== undefined && scoreVal !== null && scoreVal !== '' ? parseFloat(scoreVal) : null;
+        list.push({
+          uid: `${bookId}__${mapRankType(raw.rank_type || raw.board || raw['榜单类型'] || defRk)}__${cat}`,
+          book_id: bookId,
+          rank_type: mapRankType(raw.rank_type || raw.board || raw['榜单类型'] || defRk),
+          channel: ch,
+          category: cat,
+          rank,
+          prev_rank: prevRank,
+          rank_delta: raw.rank_delta !== undefined ? parseCnNumber(raw.rank_delta) : (prevRank !== null && rank !== null ? prevRank - rank : null),
+          title,
+          author,
+          score: Number.isFinite(score) ? Math.round(score * 10) / 10 : null,
+          favorites: parseCnNumber(raw.favorites ?? raw.collect_count ?? raw.collection ?? raw['收藏数']),
+          word_count_wan: parseWordWan(raw),
+          read_count: readCount,
+          prev_read_count: prevReadCount,
+          read_delta: raw.read_delta !== undefined ? parseCnNumber(raw.read_delta) : (prevReadCount !== null && readCount !== null ? readCount - prevReadCount : null),
+          published_at: String(raw.published_at || raw.publish_date || raw.shelf_time || raw['上架时间'] || '').trim(),
+          tags,
+          intro: String(raw.intro || raw.abstract || raw.summary || raw['简介'] || '').trim(),
+          url: url || (String(raw.book_id || '').match(/^\d+$/) ? `https://fanqienovel.com/page/${raw.book_id}` : ''),
+        });
+      };
+
+      if (Array.isArray(payload)) {
+        payload.forEach((b, i) => pushBook(b, fileCh, fileRk, '', i + 1));
+      } else if (payload && typeof payload === 'object') {
+        date = String(payload.date || payload.snapshot_date || fileDate || '').slice(0, 10);
+        updatedAt = String(payload.updated_at || '');
+        const defCh = payload.channel || payload.gender || fileCh;
+        const defRk = payload.rank_type || payload.rank || fileRk;
+        if (Array.isArray(payload.categories)) {
+          payload.categories.forEach(c => {
+            const catName = c.category_name || c.name || c.category || '综合';
+            (c.books || []).forEach((b, i) => pushBook(b, defCh, defRk, catName, i + 1));
+          });
+        } else if (Array.isArray(payload.books)) {
+          payload.books.forEach((b, i) => pushBook(b, defCh, defRk, '', i + 1));
+        } else if (Array.isArray(payload.data)) {
+          payload.data.forEach((b, i) => pushBook(b, defCh, defRk, '', i + 1));
+        }
+      }
+      return { date, updatedAt, books: list };
+    }
+
+    // 合并今日与昨日快照，按「书名+作者」计算昨日增量与排名变化
+    function mergeWithYesterday(todayBooks, yesterdayBooks) {
+      const yMapBoard = new Map();
+      const yMap = new Map();
+      (yesterdayBooks || []).forEach(b => {
+        const bk = normKey(b.title, b.author);
+        yMapBoard.set(`${bk}__${b.rank_type}__${b.category}`, b);
+        const old = yMap.get(bk);
+        if (!old || (b.read_count ?? -1) > (old.read_count ?? -1)) yMap.set(bk, b);
+      });
+
+      return todayBooks.map(b => {
+        const bk = normKey(b.title, b.author);
+        const prev = yMapBoard.get(`${bk}__${b.rank_type}__${b.category}`) || yMap.get(bk);
+        let rankDelta = b.rank_delta;
+        let readDelta = b.read_delta;
+        if (prev) {
+          if (b.rank !== null && prev.rank !== null) rankDelta = prev.rank - b.rank;
+          if (b.read_count !== null && prev.read_count !== null) readDelta = b.read_count - prev.read_count;
+        }
+        return {
+          ...b,
+          prev_rank: prev ? prev.rank : b.prev_rank,
+          prev_read_count: prev ? prev.read_count : b.prev_read_count,
+          rank_delta: rankDelta,
+          read_delta: readDelta,
+        };
+      });
+    }
+
+    function isDarkHorse(book) {
+      const wcOk = book.word_count_wan !== null && book.word_count_wan <= state.maxWords;
+      const readHit = book.read_delta !== null && book.read_delta >= state.minReadDelta;
+      const rankHit = book.rank_delta !== null && book.rank_delta >= state.minRankJump;
+      return wcOk && (readHit || rankHit);
+    }
+
+    function getFilteredBooks() {
+      const q = state.search.trim().toLowerCase();
+      const kw = state.activeKeyword;
+
+      let list = state.books.filter(b => {
+        if (state.channel !== '全部频道' && b.channel !== state.channel) return false;
+        if (state.onlyDarkHorse && !isDarkHorse(b)) return false;
+        if (kw) {
+          const hay = `${b.title} ${(b.tags || []).join(' ')}`;
+          if (!hay.includes(kw)) return false;
+        }
+        if (q) {
+          const hay = `${b.title} ${b.author} ${b.category} ${b.rank_type} ${b.channel} ${(b.tags || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const key = state.sortBy;
+      list.sort((a, b) => {
+        if (key === 'word_count_wan') {
+          const av = a.word_count_wan ?? 1e9;
+          const bv = b.word_count_wan ?? 1e9;
+          return av - bv;
+        }
+        const av = a[key] ?? -1e12;
+        const bv = b[key] ?? -1e12;
+        if (bv !== av) return bv - av;
+        return (a.rank ?? 999) - (b.rank ?? 999);
+      });
+      return list;
+    }
+
+    function extractTopHotwords(books, limit = 15) {
+      const counts = new Map();
+      books.forEach(b => {
+        const hit = new Set();
+        HOT_KEYWORD_DICT.forEach(kw => {
+          if (b.title.includes(kw)) hit.add(kw);
+        });
+        (b.tags || []).forEach(t => {
+          if (t.length >= 2) hit.add(t);
+        });
+        hit.forEach(w => counts.set(w, (counts.get(w) || 0) + 1));
+      });
+      return [...counts.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'))
+        .slice(0, limit);
+    }
+
+    // 渲染 KPI 轮播
+    function renderKpis() {
+      const track = document.getElementById('kpiTrack');
+      track.innerHTML = SLIDE_CHANNELS.map(ch => {
+        const chBooks = state.books.filter(b => b.channel === ch);
+        const dhBooks = chBooks.filter(isDarkHorse);
+        let maxBook = null;
+        chBooks.forEach(b => {
+          if (b.read_delta !== null && (!maxBook || b.read_delta > (maxBook.read_delta ?? -1e12))) {
+            maxBook = b;
+          }
+        });
+        const wcList = dhBooks.map(b => b.word_count_wan).filter(v => v !== null);
+        const avgWc = wcList.length ? (wcList.reduce((a, b) => a + b, 0) / wcList.length).toFixed(1) : '—';
+        const hitRate = chBooks.length ? Math.round((dhBooks.length / chBooks.length) * 100) : 0;
+
+        return `
+          <div class="kpi-slide" data-slide-channel="${ch}">
+            <div class="stat-box">
+              <div class="stat-label"><span>${ch} · 当前筛选书目</span><span>${ch}</span></div>
+              <div class="stat-value">${chBooks.length}<span style="font-size:14px;font-weight:600;margin-left:4px;">本</span></div>
+              <div class="stat-sub">黑马占比 ${hitRate}%</div>
+            </div>
+            <div class="stat-box accent">
+              <div class="stat-label"><span>${ch} · 命中黑马潜力书</span><span>阈值联动</span></div>
+              <div class="stat-value">${dhBooks.length}<span style="font-size:14px;font-weight:600;margin-left:4px;">本</span></div>
+              <div class="stat-sub">≤${state.maxWords}万字且满足增量/跃升</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label"><span>${ch} · 今日最高日增在读</span><span>单日增速</span></div>
+              <div class="stat-value" style="color:var(--up);">${maxBook && maxBook.read_delta !== null ? fmtDelta(maxBook.read_delta) : '—'}</div>
+              <div class="stat-sub" title="${escHtml(maxBook ? maxBook.title : '')}">${maxBook ? escHtml(maxBook.title) : '暂无对比增量'}</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label"><span>${ch} · 黑马平均字数</span><span>新书验证期</span></div>
+              <div class="stat-value">${avgWc}<span style="font-size:14px;font-weight:600;margin-left:4px;">${avgWc === '—' ? '' : '万'}</span></div>
+              <div class="stat-sub">按当前命中黑马动态计算</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateSlidePosition();
+    }
+
+    function updateSlidePosition() {
+      const track = document.getElementById('kpiTrack');
+      track.style.transform = `translateX(-${state.kpiSlide * 33.3333}%)`;
+      document.querySelectorAll('#kpiTabs .kpi-tab').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === state.kpiSlide);
+      });
+    }
+
+    function startAutoSlide() {
+      stopAutoSlide();
+      if (!state.autoSlide) return;
+      autoSlideTimer = setInterval(() => {
+        state.kpiSlide = (state.kpiSlide + 1) % SLIDE_CHANNELS.length;
+        updateSlidePosition();
+      }, CONFIG.autoSlideMs);
+    }
+
+    function stopAutoSlide() {
+      if (autoSlideTimer) {
+        clearInterval(autoSlideTimer);
+        autoSlideTimer = null;
+      }
+    }
+
+    // 渲染主表格
+    function renderTable() {
+      const rows = getFilteredBooks();
+      const tbody = document.getElementById('bookTableBody');
+      const empty = document.getElementById('emptyState');
+      const dhCount = rows.filter(isDarkHorse).length;
+
+      document.getElementById('tableCountBadge').textContent = `共 ${rows.length} 本 · 黑马 ${dhCount} 本`;
+      const kwChip = document.getElementById('activeKwChip');
+      if (state.activeKeyword) {
+        kwChip.style.display = 'inline-flex';
+        kwChip.textContent = `热词：${state.activeKeyword} ×`;
+      } else {
+        kwChip.style.display = 'none';
+      }
+
+      if (!rows.length) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      tbody.innerHTML = rows.map(b => {
+        const dh = isDarkHorse(b);
+        const checked = state.selectedIds.has(b.uid);
+        let rankDeltaHtml = '<span class="delta-flat">—</span>';
+        if (b.rank_delta !== null) {
+          if (b.rank_delta > 0) rankDeltaHtml = `<span class="delta-up">▲${b.rank_delta}</span>`;
+          else if (b.rank_delta < 0) rankDeltaHtml = `<span class="delta-down">▼${Math.abs(b.rank_delta)}</span>`;
+          else rankDeltaHtml = '<span class="delta-flat">•0</span>';
+        }
+        const readDeltaHtml = b.read_delta !== null
+          ? `<span class="${b.read_delta >= state.minReadDelta ? 'delta-positive' : (b.read_delta < 0 ? 'delta-down' : '')}">${fmtDelta(b.read_delta)}</span>`
+          : '<span style="color:var(--ink-muted);">—</span>';
+        const link = safeUrl(b.url);
+        const tagsHtml = (b.tags || []).slice(0, 4).map(t => `<span class="tag-chip">${escHtml(t)}</span>`).join('');
+
+        return `
+          <tr class="${dh ? 'is-dark-horse' : ''}">
+            <td style="text-align:center;">
+              <input type="checkbox" class="row-check" data-uid="${escHtml(b.uid)}" ${checked ? 'checked' : ''} aria-label="选择 ${escHtml(b.title)}" />
+            </td>
+            <td class="rank-cell">#${b.rank ?? '—'}${rankDeltaHtml}</td>
+            <td>
+              <div class="book-title-row">
+                ${dh ? '<span class="dh-badge">黑马</span>' : ''}
+                <span>${escHtml(b.title)}</span>
+              </div>
+              <div class="book-meta">
+                <span>${escHtml(b.author || '佚名')}</span>
+                <span class="ch-tag ch-${escHtml(b.channel)}">${escHtml(b.channel)}</span>
+                <span>${escHtml(b.rank_type)} · ${escHtml(b.category)}</span>
+                ${tagsHtml}
+              </div>
+            </td>
+            <td class="num">${b.score !== null ? b.score.toFixed(1) : '—'}</td>
+            <td class="num">${fmtNum(b.favorites)}</td>
+            <td class="num">${b.word_count_wan !== null ? `${b.word_count_wan.toFixed(1)}万` : '—'}</td>
+            <td class="num">${fmtNum(b.read_count)}</td>
+            <td class="num">${readDeltaHtml}</td>
+            <td class="num" style="color:var(--ink-muted);font-size:12px;">${escHtml(b.published_at || '—')}</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-sm detail-btn" data-uid="${escHtml(b.uid)}">详情</button>
+                ${link ? `<a class="btn btn-sm btn-primary" href="${escHtml(link)}" target="_blank" rel="noopener noreferrer">直达</a>` : '<span style="font-size:11px;color:var(--ink-muted);">无链接</span>'}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateSelectionUi();
+    }
+
+    function updateSelectionUi() {
+      const cnt = state.selectedIds.size;
+      document.getElementById('selectedCountText').textContent =
+        cnt > 0 ? `已勾选 ${cnt} 本` : '未勾选（默认打包 Top 10 黑马）';
+      document.getElementById('clearSelectBtn').style.display = cnt > 0 ? 'inline-flex' : 'none';
+    }
+
+    // 渲染右侧热词 Top 15（按当前频道/搜索词过滤，但不被自身热词锁死）
+    function renderHotwords() {
+      const q = state.search.trim().toLowerCase();
+      const baseBooks = state.books.filter(b => {
+        if (state.channel !== '全部频道' && b.channel !== state.channel) return false;
+        if (state.onlyDarkHorse && !isDarkHorse(b)) return false;
+        if (q) {
+          const hay = `${b.title} ${b.author} ${b.category} ${b.rank_type} ${b.channel} ${(b.tags || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      const list = extractTopHotwords(baseBooks, 15);
+      const wrap = document.getElementById('hotwordList');
+      if (!list.length) {
+        wrap.innerHTML = '<div style="font-size:12px;color:var(--ink-muted);padding:8px 0;">暂无足够标签/热词数据</div>';
+        return;
+      }
+      wrap.innerHTML = list.map(([word, count], idx) => `
+        <div class="hw-item ${idx < 3 ? 'top3' : ''} ${state.activeKeyword === word ? 'active' : ''}" data-kw="${escHtml(word)}">
+          <span class="hw-rank">${idx + 1}</span>
+          <span class="hw-name">${escHtml(word)}</span>
+          <span class="hw-count">${count} 本</span>
+        </div>
+      `).join('');
+    }
+
+    function renderMeta() {
+      const meta = `数据日期：${state.dataDate || '演示快照'} ｜ 更新时间：${state.updatedAt || '本地即时计算'}`;
+      document.getElementById('brandNameText').textContent = CONFIG.brandName;
+      document.getElementById('versionBadge').textContent = CONFIG.version;
+      document.getElementById('footerVersion').textContent = CONFIG.version;
+      document.getElementById('dataMetaText').textContent = meta;
+      document.getElementById('footerMeta').textContent = `仅展示公开榜单元数据，不涉及正文抓取 ｜ ${meta}`;
+
+      const bar = document.getElementById('sourceNotice');
+      const txt = document.getElementById('sourceNoticeText');
+      const resetBtn = document.getElementById('resetDemoBtn');
+      if (state.sourceMode === 'live') {
+        bar.className = 'notice-bar live';
+        txt.textContent = `已自动加载云端/本地快照 ./data/today.json${state.yesterdayDate ? `（对比昨日 ${state.yesterdayDate}）` : '（未检测到 yesterday.json，暂无昨日增量）'}，共 ${state.books.length} 本。`;
+        resetBtn.style.display = 'none';
+      } else if (state.sourceMode === 'imported') {
+        bar.className = 'notice-bar live';
+        txt.textContent = `已导入本地 JSON 快照，当前共 ${state.books.length} 本作品。`;
+        resetBtn.style.display = 'inline-flex';
+      } else {
+        bar.className = 'notice-bar';
+        txt.textContent = '未检测到 ./data/today.json（或当前以本地文件直开），已自动回退至内置 20 本演示快照供体验。点击右上角「导入 JSON」可切换真实榜单数据。';
+        resetBtn.style.display = 'none';
+      }
+    }
+
+    function renderAll() {
+      renderMeta();
+      renderKpis();
+      renderTable();
+      renderHotwords();
+    }
+
+    // 导出 UTF-8 CSV（带 BOM，Excel 打开中文不乱码）
+    function exportCsv() {
+      const rows = getFilteredBooks();
+      if (!rows.length) {
+        showToast('当前列表为空，无法导出');
+        return;
+      }
+      const headers = ['是否黑马','榜单类型','频道','分类','当前排名','排名变化','书名','作者','评分','收藏数','字数(万)','当前在读','在读日增量','上架时间','标签','简介','作品直达链接'];
+      const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.map(escCsv).join(',')];
+      rows.forEach(b => {
+        lines.push([
+          isDarkHorse(b) ? '黑马潜力书' : '',
+          b.rank_type, b.channel, b.category,
+          b.rank ?? '', b.rank_delta ?? '',
+          b.title, b.author,
+          b.score ?? '', b.favorites ?? '',
+          b.word_count_wan ?? '', b.read_count ?? '',
+          b.read_delta ?? '', b.published_at,
+          (b.tags || []).join(' / '), b.intro, b.url
+        ].map(escCsv).join(','));
+      });
+      const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `番茄扫版日报_${state.dataDate || 'demo'}_${CONFIG.version}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`已导出 ${rows.length} 条记录至 CSV`);
+    }
+
+    // 生成指令四：资深主编爆款拆解指令
+    function openAiPromptModal() {
+      let targets = state.books.filter(b => state.selectedIds.has(b.uid));
+      let modeText = '';
+      if (targets.length) {
+        modeText = `基于你勾选的 ${targets.length} 本作品生成拆解指令：`;
+      } else {
+        targets = getFilteredBooks().filter(isDarkHorse).sort((a, b) => (b.read_delta ?? -1) - (a.read_delta ?? -1)).slice(0, 10);
+        if (!targets.length) {
+          targets = getFilteredBooks().slice(0, 10);
+          modeText = `当前阈值下暂无黑马，已默认选取当前排序前 ${targets.length} 本：`;
+        } else {
+          modeText = `未勾选书籍，已默认选取 Top ${targets.length} 黑马潜力书：`;
+        }
+      }
+
+      const dataLines = targets.map((b, i) => (
+        `${i + 1}. 《${b.title}》｜${b.channel}-${b.category}（${b.rank_type}）｜作者：${b.author || '佚名'}｜字数：${b.word_count_wan !== null ? b.word_count_wan + '万' : '未知'}｜当前在读：${fmtNum(b.read_count)}｜单日增量：${fmtDelta(b.read_delta)}｜排名变化：${b.rank_delta !== null ? (b.rank_delta >= 0 ? '+' + b.rank_delta : b.rank_delta) : '未知'}｜标签：${(b.tags || []).join('、')}\n   简介：${b.intro || '暂无简介'}`
+      )).join('\n');
+
+      const prompt = `# 角色设定
+你是一名拥有 10 年经验的番茄小说网文主编，极其擅长拆解免费阅读算法逻辑、黄金三章留存技巧以及下沉市场爽点。
+
+# 输入数据（${state.dataDate || '演示快照'}）
+${dataLines}
+
+# 分析任务
+请基于番茄免费阅读“重开篇留存、重情绪价值、重清晰人设”的推流机制，对这批黑马作品进行扫榜复盘：
+1. **书名公式提炼**：拆解它们的书名结构（如：【身份反差 + 金手指 + 极致结果】），总结当前最吸量的 3 个标题句式。
+2. **核心冲突与钩子**：提炼每本书简介中展示的“前 3 章核心矛盾”和“读者代入爽点”。
+3. **微创新风向**：对比传统老套路，这批新书在“人设、金手指限制条件、世界观背景”上做了哪些微创新？
+4. **选题建议**：如果我现在要开一本同赛道的男频/女频/短篇新书，请结合上述风向，给我提供 3 个具备高完读潜力的备选大纲方向（含书名、核心金手指、开篇第一幕场景）。`;
+
+      document.getElementById('promptSummary').textContent = modeText;
+      document.getElementById('promptTextarea').value = prompt;
+      openModal('promptModal');
+    }
+
+    function openDetailModal(uid) {
+      const b = state.books.find(x => x.uid === uid);
+      if (!b) return;
+      const dh = isDarkHorse(b);
+      const link = safeUrl(b.url);
+      document.getElementById('detailTitle').textContent = `《${b.title}》`;
+      document.getElementById('detailBody').innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${dh ? '<span class="dh-badge">黑马潜力书</span>' : ''}
+          <span class="ch-tag ch-${escHtml(b.channel)}">${escHtml(b.channel)}</span>
+          <span class="tag-chip">${escHtml(b.rank_type)}</span>
+          <span class="tag-chip">${escHtml(b.category)}</span>
+          <span style="font-size:13px;color:var(--ink-muted);">作者：${escHtml(b.author || '佚名')}</span>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-stat"><div class="k">当前排名</div><div class="v">#${b.rank ?? '—'}</div></div>
+          <div class="detail-stat"><div class="k">排名变化</div><div class="v">${b.rank_delta !== null ? (b.rank_delta > 0 ? '▲' + b.rank_delta : (b.rank_delta < 0 ? '▼' + Math.abs(b.rank_delta) : '0')) : '—'}</div></div>
+          <div class="detail-stat"><div class="k">评分</div><div class="v">${b.score !== null ? b.score.toFixed(1) : '—'}</div></div>
+          <div class="detail-stat"><div class="k">当前在读</div><div class="v">${fmtNum(b.read_count)}</div></div>
+          <div class="detail-stat"><div class="k">单日在读增量</div><div class="v" style="color:var(--up);">${fmtDelta(b.read_delta)}</div></div>
+          <div class="detail-stat"><div class="k">字数 / 收藏</div><div class="v" style="font-size:14px;">${b.word_count_wan !== null ? b.word_count_wan.toFixed(1) + '万' : '—'} / ${fmtNum(b.favorites)}</div></div>
+        </div>
+        <div style="font-size:12px;color:var(--ink-muted);">上架时间：${escHtml(b.published_at || '未知')}</div>
+        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+          ${(b.tags || []).map(t => `<span class="tag-chip">${escHtml(t)}</span>`).join('') || '<span style="font-size:12px;color:var(--ink-muted);">暂无标签</span>'}
+        </div>
+        <div class="intro-box">${escHtml(b.intro || '暂无简介信息')}</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button class="btn" data-close="detailModal">关闭</button>
+          ${link ? `<a class="btn btn-primary" href="${escHtml(link)}" target="_blank" rel="noopener noreferrer">前往作品页面</a>` : ''}
+        </div>
+      `;
+      openModal('detailModal');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // 暗号锁逻辑
+    function getActivePasscode() {
+      return state.previewPasscode || CONFIG.accessPasscode;
+    }
+
+    function checkLock(isPreview = false) {
+      const code = getActivePasscode();
+      const overlay = document.getElementById('lockOverlay');
+      if (!code) {
+        overlay.classList.remove('open');
+        return;
+      }
+      if (!isPreview && sessionStorage.getItem('fq_unlocked') === code) {
+        overlay.classList.remove('open');
+        return;
+      }
+      document.getElementById('lockTitle').textContent = CONFIG.brandName;
+      document.getElementById('lockDesc').textContent = isPreview
+        ? `当前为暗号锁定预览模式（请输入：${code}）`
+        : '当前榜单已启用访问暗号保护，请输入口令查看。';
+      document.getElementById('lockExitPreviewBtn').style.display = isPreview ? 'inline-flex' : 'none';
+      document.getElementById('lockInput').value = '';
+      document.getElementById('lockError').textContent = '';
+      overlay.classList.add('open');
+    }
+
+    // 加载演示数据
+    function loadDemoData() {
+      state.books = DEMO_BOOKS.map(b => ({
+        ...b,
+        uid: `${b.book_id}__${b.rank_type}__${b.category}`,
+        rank_delta: b.prev_rank - b.rank,
+        read_delta: b.read_count - b.prev_read_count,
+      }));
+      state.sourceMode = 'demo';
+      state.dataDate = '演示快照';
+      state.yesterdayDate = '前一日演示';
+      state.updatedAt = new Date().toLocaleString('zh-CN', { hour12: false });
+      state.selectedIds.clear();
+      renderAll();
+    }
+
+    // 自动检测 ./data/today.json 与 ./data/yesterday.json
+    async function tryLoadCloudData() {
+      if (location.protocol === 'file:') {
+        loadDemoData();
+        return;
+      }
+      try {
+        const resToday = await fetch(`${CONFIG.todayJsonUrl}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!resToday.ok) throw new Error('no today.json');
+        const todayRaw = await resToday.json();
+        const todayParsed = parseSnapshotJson(todayRaw, 'today.json');
+        if (!todayParsed.books.length) throw new Error('empty today.json');
+
+        let yestBooks = [];
+        let yestDate = '';
+        try {
+          const resYest = await fetch(`${CONFIG.yesterdayJsonUrl}?t=${Date.now()}`, { cache: 'no-store' });
+          if (resYest.ok) {
+            const yestRaw = await resYest.json();
+            const yestParsed = parseSnapshotJson(yestRaw, 'yesterday.json');
+            yestBooks = yestParsed.books;
+            yestDate = yestParsed.date;
+          }
+        } catch (_) {
+          // 允许无昨日快照
+        }
+
+        state.books = mergeWithYesterday(todayParsed.books, yestBooks);
+        state.sourceMode = 'live';
+        state.dataDate = todayParsed.date || new Date().toISOString().slice(0, 10);
+        state.yesterdayDate = yestDate;
+        state.updatedAt = todayParsed.updatedAt || new Date().toLocaleString('zh-CN', { hour12: false });
+        state.selectedIds.clear();
+        renderAll();
+      } catch (_) {
+        loadDemoData();
+      }
+    }
+
+    // 事件绑定
+    function bindEvents() {
+      // KPI 轮播
+      document.querySelectorAll('#kpiTabs .kpi-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.kpiSlide = Number(btn.dataset.slide);
+          updateSlidePosition();
+          startAutoSlide();
+        });
+      });
+      document.getElementById('prevSlideBtn').addEventListener('click', () => {
+        state.kpiSlide = (state.kpiSlide - 1 + SLIDE_CHANNELS.length) % SLIDE_CHANNELS.length;
+        updateSlidePosition();
+        startAutoSlide();
+      });
+      document.getElementById('nextSlideBtn').addEventListener('click', () => {
+        state.kpiSlide = (state.kpiSlide + 1) % SLIDE_CHANNELS.length;
+        updateSlidePosition();
+        startAutoSlide();
+      });
+      document.getElementById('autoSlideToggle').addEventListener('change', e => {
+        state.autoSlide = e.target.checked;
+        if (state.autoSlide) startAutoSlide();
+        else stopAutoSlide();
+      });
+
+      // 频道胶囊
+      document.querySelectorAll('#channelPills .pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#channelPills .pill').forEach(x => x.classList.remove('active'));
+          btn.classList.add('active');
+          state.channel = btn.dataset.channel;
+          const slideIdx = SLIDE_CHANNELS.indexOf(state.channel);
+          if (slideIdx >= 0) {
+            state.kpiSlide = slideIdx;
+            updateSlidePosition();
+          }
+          renderTable();
+          renderHotwords();
+        });
+      });
+
+      // 搜索、排序、仅看黑马
+      document.getElementById('searchInput').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderTable();
+        renderHotwords();
+      });
+      document.getElementById('sortSelect').addEventListener('change', e => {
+        state.sortBy = e.target.value;
+        renderTable();
+      });
+      document.getElementById('onlyDarkHorseToggle').addEventListener('change', e => {
+        state.onlyDarkHorse = e.target.checked;
+        renderTable();
+        renderHotwords();
+      });
+
+      // 三个阈值滑块
+      document.getElementById('maxWordsSlider').addEventListener('input', e => {
+        state.maxWords = Number(e.target.value);
+        document.getElementById('maxWordsVal').textContent = `${state.maxWords} 万字`;
+        renderKpis();
+        renderTable();
+        renderHotwords();
+      });
+      document.getElementById('minReadDeltaSlider').addEventListener('input', e => {
+        state.minReadDelta = Number(e.target.value);
+        document.getElementById('minReadDeltaVal').textContent = `${(state.minReadDelta / 10000).toFixed(1)} 万`;
+        renderKpis();
+        renderTable();
+        renderHotwords();
+      });
+      document.getElementById('minRankJumpSlider').addEventListener('input', e => {
+        state.minRankJump = Number(e.target.value);
+        document.getElementById('minRankJumpVal').textContent = `${state.minRankJump} 位`;
+        renderKpis();
+        renderTable();
+        renderHotwords();
+      });
+
+      // 热词点击联动
+      document.getElementById('hotwordList').addEventListener('click', e => {
+        const item = e.target.closest('.hw-item');
+        if (!item) return;
+        const kw = item.dataset.kw;
+        state.activeKeyword = state.activeKeyword === kw ? '' : kw;
+        renderTable();
+        renderHotwords();
+      });
+      document.getElementById('activeKwChip').addEventListener('click', () => {
+        state.activeKeyword = '';
+        renderTable();
+        renderHotwords();
+      });
+
+      // 表格事件委托
+      document.getElementById('bookTableBody').addEventListener('click', e => {
+        const detailBtn = e.target.closest('.detail-btn');
+        if (detailBtn) openDetailModal(detailBtn.dataset.uid);
+      });
+      document.getElementById('bookTableBody').addEventListener('change', e => {
+        const cb = e.target.closest('.row-check');
+        if (!cb) return;
+        if (cb.checked) state.selectedIds.add(cb.dataset.uid);
+        else state.selectedIds.delete(cb.dataset.uid);
+        updateSelectionUi();
+      });
+      document.getElementById('selectAllCheckbox').addEventListener('change', e => {
+        const rows = getFilteredBooks();
+        rows.forEach(b => {
+          if (e.target.checked) state.selectedIds.add(b.uid);
+          else state.selectedIds.delete(b.uid);
+        });
+        renderTable();
+      });
+      document.getElementById('clearSelectBtn').addEventListener('click', () => {
+        state.selectedIds.clear();
+        document.getElementById('selectAllCheckbox').checked = false;
+        renderTable();
+      });
+
+      // 导出 CSV / AI 指令 / 恢复演示
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+      document.getElementById('aiPromptBtn').addEventListener('click', openAiPromptModal);
+      document.getElementById('resetDemoBtn').addEventListener('click', loadDemoData);
+
+      // 导入 JSON（支持一次选多份 fanqie-radar 快照自动按日期合并对比）
+      document.getElementById('importJsonInput').addEventListener('change', async e => {
+        const files = [...(e.target.files || [])];
+        if (!files.length) return;
+        try {
+          const parsedList = [];
+          for (const f of files) {
+            const text = await f.text();
+            parsedList.push(parseSnapshotJson(JSON.parse(text), f.name));
+          }
+          const byDate = new Map();
+          parsedList.forEach(p => {
+            const d = p.date || 'unknown';
+            if (!byDate.has(d)) byDate.set(d, []);
+            byDate.get(d).push(...p.books);
+          });
+          const dates = [...byDate.keys()].sort();
+          const latestDate = dates[dates.length - 1];
+          const todayBooks = byDate.get(latestDate) || [];
+          const yestBooks = dates.length >= 2 ? byDate.get(dates[dates.length - 2]) : [];
+
+          state.books = mergeWithYesterday(todayBooks, yestBooks);
+          state.sourceMode = 'imported';
+          state.dataDate = latestDate === 'unknown' ? '本地导入' : latestDate;
+          state.yesterdayDate = dates.length >= 2 ? dates[dates.length - 2] : '';
+          state.updatedAt = new Date().toLocaleString('zh-CN', { hour12: false });
+          state.selectedIds.clear();
+          renderAll();
+          showToast(`成功导入 ${state.books.length} 本作品${state.yesterdayDate ? `（已对比 ${state.yesterdayDate}）` : ''}`);
+        } catch (err) {
+          showToast(`JSON 解析失败：${err.message}`);
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      // 分享与暗号弹窗
+      document.getElementById('shareBtn').addEventListener('click', () => {
+        document.getElementById('shareUrlInput').value = location.href;
+        openModal('shareModal');
+      });
+      document.getElementById('copyUrlBtn').addEventListener('click', async () => {
+        const val = document.getElementById('shareUrlInput').value;
+        try {
+          await navigator.clipboard.writeText(val);
+          showToast('网址已复制到剪贴板');
+        } catch (_) {
+          document.getElementById('shareUrlInput').select();
+          document.execCommand('copy');
+          showToast('网址已复制');
+        }
+      });
+      document.getElementById('copyPromptBtn').addEventListener('click', async () => {
+        const text = document.getElementById('promptTextarea').value;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('AI 拆解指令已复制');
+        } catch (_) {
+          document.getElementById('promptTextarea').select();
+          document.execCommand('copy');
+          showToast('指令已复制');
+        }
+      });
+      document.getElementById('previewLockBtn').addEventListener('click', () => {
+        const code = document.getElementById('previewPasscodeInput').value.trim();
+        if (!code) {
+          showToast('请先输入用于预览的暗号');
+          return;
+        }
+        state.previewPasscode = code;
+        closeModal('shareModal');
+        checkLock(true);
+      });
+
+      // 暗号锁验证
+      const submitLock = () => {
+        const input = document.getElementById('lockInput').value.trim();
+        const code = getActivePasscode();
+        if (input === code) {
+          if (!state.previewPasscode) sessionStorage.setItem('fq_unlocked', code);
+          state.previewPasscode = '';
+          document.getElementById('lockOverlay').classList.remove('open');
+          showToast('暗号验证通过');
+        } else {
+          document.getElementById('lockError').textContent = '暗号不正确，请重新输入';
+        }
+      };
+      document.getElementById('lockSubmitBtn').addEventListener('click', submitLock);
+      document.getElementById('lockInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') submitLock();
+      });
+      document.getElementById('lockExitPreviewBtn').addEventListener('click', () => {
+        state.previewPasscode = '';
+        document.getElementById('lockOverlay').classList.remove('open');
+      });
+
+      // 通用关闭弹窗
+      document.body.addEventListener('click', e => {
+        const closeBtn = e.target.closest('[data-close]');
+        if (closeBtn) closeModal(closeBtn.dataset.close);
+        if (e.target.classList.contains('modal-backdrop')) e.target.classList.remove('open');
+      });
+    }
+
+    // 启动
+    (function init() {
+      bindEvents();
+      checkLock(false);
+      tryLoadCloudData();
+      startAutoSlide();
+    })();
+  </script>
+</body>
+</html>
