@@ -27,19 +27,14 @@ jobs:
           pip install git+https://github.com/WindXRan/fanqie-radar.git
 
       - name: 抓取最新榜单并合并为 data/today.json（自动保留昨日快照）
-        env:
-          FANQIE_INDEX_DATA_DIRS: ${{ github.workspace }}/raw_data
         run: |
-          mkdir -p raw_data data
+          mkdir -p data
           # 抓取男频/女频 阅读榜与新书榜（礼貌间隔 1s 降低风控概率）
           fanqie-radar-scrape --sleep 1 || echo "::warning::fanqie-radar-scrape 返回非零状态，请检查是否触发风控"
 
-          # 收集 scraper 实际写入的所有 fanqie_*_ranks_*.json 快照到 raw_data/
-          find . -maxdepth 4 -type f -name "fanqie_*_ranks_*.json" ! -path "./raw_data/*" -exec cp -n {} raw_data/ \; || true
-
-          if ls raw_data/fanqie_*_ranks_*.json >/dev/null 2>&1; then
+          if ls data/fanqie_*_ranks_*.json >/dev/null 2>&1; then
             python3 daily_report.py \
-              --data-dir raw_data \
+              --data-dir data \
               --export-web-json data \
               --allow-unknown-words
           else
